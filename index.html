@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Aprendemos a Usar el Dinero 🪙</title>
+<meta name="description" content="Juego educativo para aprender a usar el dinero en euros y céntimos para niños de primaria.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --c-bg: #0f0c29;
+  --c-bg2: #1a1648;
+  --c-purple: #6c63ff;
+  --c-pink: #f953c6;
+  --c-orange: #ff6b35;
+  --c-yellow: #ffd60a;
+  --c-green: #06d6a0;
+  --c-red: #ef476f;
+  --c-blue: #118ab2;
+  --c-white: #ffffff;
+  --c-text: #f0eeff;
+  --c-muted: #a09ec0;
+  --radius: 20px;
+  --radius-lg: 32px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.35);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.5);
+  --font: 'Nunito', sans-serif;
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font);
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  min-height: 100vh;
+  color: var(--c-text);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow-y: auto;
+}
+
+/* ===== STARS BACKGROUND ===== */
+#stars-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  position: relative; z-index: 1;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px;
+  animation: fadeIn 0.4s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(15,12,41,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(108,99,255,0.3);
+}
+.top-bar .btn-icon {
+  background: rgba(108,99,255,0.2); border: 2px solid rgba(108,99,255,0.4);
+  color: white; font-size: 1.3rem; width: 46px; height: 46px;
+  border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.top-bar .btn-icon:hover { background: rgba(108,99,255,0.5); transform: scale(1.08); }
+.top-bar-title {
+  font-size: 1.1rem; font-weight: 800; color: var(--c-yellow);
+  text-shadow: 0 0 12px rgba(255,214,10,0.5);
+}
+.level-badge {
+  background: linear-gradient(135deg, var(--c-purple), var(--c-pink));
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 0.8rem; font-weight: 800; color: white;
+}
+
+/* ===== MAIN MENU ===== */
+.logo-area { text-align: center; margin-bottom: 32px; }
+.logo-emoji { font-size: clamp(3rem, 10vw, 6rem); display: block; animation: bounce 2s infinite; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.logo-title {
+  font-size: clamp(1.6rem, 5vw, 3rem); font-weight: 900; margin-top: 8px;
+  background: linear-gradient(135deg, #ffd60a, #f953c6, #6c63ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(108,99,255,0.4));
+}
+.logo-sub { font-size: clamp(0.9rem, 2.5vw, 1.1rem); color: var(--c-muted); margin-top: 4px; }
+
+/* ===== LEVEL SELECTOR ===== */
+.section-title {
+  font-size: clamp(1rem, 3vw, 1.4rem); font-weight: 800;
+  color: var(--c-yellow); margin-bottom: 16px; text-align: center;
+  letter-spacing: 0.5px;
+}
+.level-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  width: 100%; max-width: 700px; margin-bottom: 40px;
+}
+.level-card {
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-lg); padding: 20px 12px; text-align: center;
+  cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+}
+.level-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.04));
+  opacity: 0; transition: opacity 0.25s;
+}
+.level-card:hover::before, .level-card.selected::before { opacity: 1; }
+.level-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.level-card.l1.selected { border-color: #06d6a0; box-shadow: 0 0 28px rgba(6,214,160,0.6); }
+.level-card.l2.selected { border-color: #ffd60a; box-shadow: 0 0 28px rgba(255,214,10,0.6); }
+.level-card.l3.selected { border-color: #f953c6; box-shadow: 0 0 28px rgba(249,83,198,0.6); }
+.level-card .lc-emoji { font-size: clamp(1.8rem, 5vw, 2.8rem); display: block; margin-bottom: 8px; }
+.level-card .lc-name { font-size: clamp(0.85rem, 2vw, 1rem); font-weight: 800; line-height: 1.3; }
+.level-card .lc-desc { font-size: clamp(0.7rem, 1.5vw, 0.8rem); color: var(--c-muted); margin-top: 4px; }
+
+/* ===== GAME GRID ===== */
+.game-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px; width: 100%; max-width: 750px;
+}
+.game-card {
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-lg); padding: 28px 20px; text-align: center;
+  cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+}
+.game-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: rgba(255,255,255,0.3); }
+.game-card .gc-emoji { font-size: clamp(2.5rem, 7vw, 4rem); display: block; margin-bottom: 12px; }
+.game-card .gc-name { font-size: clamp(1rem, 2.5vw, 1.2rem); font-weight: 900; }
+.game-card .gc-desc { font-size: clamp(0.75rem, 1.8vw, 0.85rem); color: var(--c-muted); margin-top: 6px; line-height: 1.4; }
+.game-card.g1 { background: linear-gradient(145deg, rgba(6,214,160,0.1), rgba(17,138,178,0.1)); border-color: rgba(6,214,160,0.3); }
+.game-card.g2 { background: linear-gradient(145deg, rgba(255,107,53,0.1), rgba(255,214,10,0.1)); border-color: rgba(255,107,53,0.3); }
+.game-card.g3 { background: linear-gradient(145deg, rgba(249,83,198,0.1), rgba(108,99,255,0.1)); border-color: rgba(249,83,198,0.3); }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 32px; border-radius: var(--radius); border: none;
+  font-family: var(--font); font-size: clamp(0.95rem, 2.5vw, 1.1rem); font-weight: 800;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--c-purple), var(--c-pink));
+  color: white; box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108,99,255,0.6); }
+.btn-primary:active { transform: translateY(0); }
+.btn-success {
+  background: linear-gradient(135deg, var(--c-green), #0aad84);
+  color: white; box-shadow: 0 4px 20px rgba(6,214,160,0.4);
+}
+.btn-danger {
+  background: linear-gradient(135deg, var(--c-red), #c0304f);
+  color: white; box-shadow: 0 4px 20px rgba(239,71,111,0.4);
+}
+.btn-orange {
+  background: linear-gradient(135deg, var(--c-orange), #e05520);
+  color: white; box-shadow: 0 4px 20px rgba(255,107,53,0.4);
+}
+.btn-yellow {
+  background: linear-gradient(135deg, var(--c-yellow), #e6a800);
+  color: #1a1648; box-shadow: 0 4px 20px rgba(255,214,10,0.4);
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+.btn-sm { padding: 8px 18px; font-size: 0.85rem; border-radius: 12px; }
+
+/* ===== GAME SCREEN LAYOUT ===== */
+#game-screen { padding-top: 80px; justify-content: flex-start; }
+.game-area {
+  width: 100%; max-width: 900px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 0 8px 100px;
+}
+
+/* ===== PIGGY BANK GAME ===== */
+.piggy-container {
+  width: 100%; background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-lg); padding: 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.piggy-emoji { font-size: clamp(3.5rem, 10vw, 6rem); animation: wiggle 3s infinite; }
+@keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 75%{transform:rotate(5deg)} }
+.coins-display {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  justify-content: center; align-items: center;
+  background: rgba(0,0,0,0.3); border-radius: var(--radius);
+  padding: 20px; min-height: 100px; width: 100%;
+}
+.coin-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.coin-item .coin-count { font-size: 0.85rem; font-weight: 800; color: var(--c-yellow); }
+
+/* ===== COIN/BILL VISUALS ===== */
+.coin {
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 900; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.3), 0 4px 8px rgba(0,0,0,0.4);
+  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+.coin:hover { transform: scale(1.12) translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+.coin:active { transform: scale(0.95); }
+.coin.c1     { width:36px; height:36px; background:linear-gradient(145deg,#c8a080,#8B5E3C); font-size:0.65rem; color:#fff8e7; }
+.coin.c2     { width:38px; height:38px; background:linear-gradient(145deg,#c8a080,#8B5E3C); font-size:0.65rem; color:#fff8e7; }
+.coin.c5     { width:40px; height:40px; background:linear-gradient(145deg,#c8a080,#8B5E3C); font-size:0.7rem; color:#fff8e7; }
+.coin.c10    { width:36px; height:36px; background:linear-gradient(145deg,#e8c060,#b8902a); font-size:0.65rem; color:#fff; }
+.coin.c20    { width:40px; height:40px; background:linear-gradient(145deg,#e8c060,#b8902a); font-size:0.7rem; color:#fff; }
+.coin.c50    { width:44px; height:44px; background:linear-gradient(145deg,#e8c060,#b8902a); font-size:0.7rem; color:#fff; }
+.coin.c100   { width:46px; height:46px; background:linear-gradient(145deg,#dce0e8,#9aa0b0); font-size:0.65rem; color:#fff; }
+.coin.c200   { width:50px; height:50px; background:linear-gradient(145deg,#dce0e8,#9aa0b0); font-size:0.7rem; color:#fff; }
+.bill {
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-weight: 900; box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s; flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.2); text-align: center; line-height: 1.2;
+}
+.bill:hover { transform: scale(1.06) translateY(-3px); box-shadow: var(--shadow-lg); }
+.bill:active { transform: scale(0.97); }
+.bill.b500  { width:80px; height:40px; background:linear-gradient(135deg,#2d6a4f,#52b788); color:white; font-size:0.75rem; }
+.bill.b1000 { width:88px; height:44px; background:linear-gradient(135deg,#4361ee,#7209b7); color:white; font-size:0.8rem; }
+.bill.b2000 { width:92px; height:46px; background:linear-gradient(135deg,#d62828,#e07a5f); color:white; font-size:0.8rem; }
+.bill.b5000 { width:96px; height:48px; background:linear-gradient(135deg,#f77f00,#d62246); color:white; font-size:0.8rem; }
+.bill.b10000{ width:100px; height:50px; background:linear-gradient(135deg,#1a936f,#88d498); color:white; font-size:0.8rem; }
+.bill.b20000{ width:104px; height:52px; background:linear-gradient(135deg,#e9c46a,#f4a261); color:#333; font-size:0.85rem; }
+.bill.b50000{ width:108px; height:54px; background:linear-gradient(135deg,#a8dadc,#457b9d); color:#1a1a2e; font-size:0.85rem; }
+
+/* ===== ANSWER DISPLAY ===== */
+.answer-area {
+  width: 100%; background: rgba(0,0,0,0.3); border-radius: var(--radius);
+  padding: 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  border: 2px solid rgba(255,255,255,0.1);
+}
+.answer-label { font-size: 0.95rem; font-weight: 700; color: var(--c-muted); }
+.answer-display {
+  font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 900;
+  min-width: 200px; min-height: 60px;
+  background: rgba(255,255,255,0.08); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid rgba(108,99,255,0.4); padding: 8px 20px;
+  transition: all 0.3s; cursor: pointer; letter-spacing: 1px;
+}
+.answer-display.correct { border-color: var(--c-green); background: rgba(6,214,160,0.15); color: var(--c-green); animation: pulse-green 0.5s ease; }
+.answer-display.wrong { border-color: var(--c-red); background: rgba(239,71,111,0.15); color: var(--c-red); animation: shake 0.4s ease; }
+@keyframes pulse-green { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+
+/* ===== FLOATING KEYBOARD ===== */
+.keyboard-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+  display: none; align-items: flex-end; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+.keyboard-overlay.open { display: flex; }
+.keyboard-panel {
+  width: 100%; max-width: 480px; background: #1a1648;
+  border-radius: 30px 30px 0 0; padding: 24px 20px 32px;
+  border-top: 3px solid rgba(108,99,255,0.5);
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.6);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.keyboard-input-display {
+  background: rgba(255,255,255,0.08); border-radius: 16px;
+  padding: 14px 20px; font-size: 2rem; font-weight: 900; text-align: center;
+  min-height: 62px; margin-bottom: 16px; border: 2px solid rgba(108,99,255,0.3);
+  letter-spacing: 2px; color: var(--c-white);
+}
+.keyboard-hint { font-size: 0.85rem; color: var(--c-muted); text-align: center; margin-bottom: 16px; }
+.keyboard-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.key {
+  background: rgba(255,255,255,0.1); border: none;
+  border-radius: 14px; padding: 16px 8px;
+  font-family: var(--font); font-size: 1.4rem; font-weight: 800;
+  color: white; cursor: pointer; transition: all 0.15s;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3); text-align: center;
+}
+.key:hover { background: rgba(108,99,255,0.4); transform: translateY(-2px); }
+.key:active { transform: translateY(2px); box-shadow: none; }
+.key.key-action { background: rgba(108,99,255,0.3); font-size: 1.1rem; }
+.key.key-del { background: rgba(239,71,111,0.25); font-size: 1.1rem; }
+.key.key-ok { background: linear-gradient(135deg, var(--c-green), #0aad84); grid-column: span 2; font-size: 1rem; }
+.key.key-zero { grid-column: span 2; }
+.key.key-comma { }
+
+/* ===== FEEDBACK MESSAGE ===== */
+.feedback-msg {
+  font-size: clamp(1rem, 3vw, 1.3rem); font-weight: 800; text-align: center;
+  padding: 12px 20px; border-radius: var(--radius); min-height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+}
+.feedback-msg.correct { background: rgba(6,214,160,0.2); color: var(--c-green); }
+.feedback-msg.wrong { background: rgba(239,71,111,0.2); color: var(--c-red); }
+.feedback-msg.neutral { background: rgba(255,255,255,0.06); color: var(--c-muted); }
+
+/* ===== PRODUCT DISPLAY ===== */
+.product-card {
+  background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-lg); padding: 20px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.product-emoji { font-size: clamp(3rem, 8vw, 5rem); }
+.product-name { font-size: clamp(1rem, 3vw, 1.3rem); font-weight: 800; }
+.product-price {
+  font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 900;
+  color: var(--c-yellow); text-shadow: 0 0 12px rgba(255,214,10,0.4);
+}
+.product-tag {
+  font-size: 0.8rem; background: rgba(108,99,255,0.3);
+  border-radius: 20px; padding: 4px 12px; color: var(--c-purple);
+}
+
+/* ===== MONEY PANEL (pay/change games) ===== */
+.money-panel {
+  width: 100%; background: rgba(0,0,0,0.25);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-lg); padding: 16px;
+}
+.money-panel-title {
+  font-size: 0.9rem; font-weight: 800; color: var(--c-muted);
+  margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 1px;
+}
+.money-grid {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center; align-items: center;
+}
+.money-grid-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; transition: transform 0.15s;
+}
+.money-grid-item:hover { transform: scale(1.1); }
+.money-grid-item .mg-label { font-size: 0.7rem; font-weight: 700; color: var(--c-muted); }
+
+/* ===== COUNTER PANEL ===== */
+.counter-panel {
+  width: 100%; min-height: 80px;
+  background: rgba(255,255,255,0.04);
+  border: 2px dashed rgba(255,255,255,0.2);
+  border-radius: var(--radius-lg); padding: 16px;
+  display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center; justify-content: center;
+  position: relative;
+}
+.counter-label {
+  position: absolute; top: -12px; left: 16px;
+  background: #1a1648; padding: 2px 10px;
+  font-size: 0.78rem; font-weight: 800; color: var(--c-muted);
+  border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);
+}
+.counter-total {
+  font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 900;
+  color: var(--c-yellow); text-align: center; width: 100%;
+}
+.counter-item {
+  position: relative; cursor: pointer;
+  transition: transform 0.15s;
+}
+.counter-item:hover { transform: scale(1.1); }
+.counter-item .remove-badge {
+  position: absolute; top: -6px; right: -6px;
+  width: 18px; height: 18px; background: var(--c-red);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; font-weight: 900; color: white; opacity: 0;
+  transition: opacity 0.2s;
+}
+.counter-item:hover .remove-badge { opacity: 1; }
+
+/* ===== SUPERMARKET GAME ===== */
+.customer-bubble {
+  background: rgba(255,255,255,0.08); border-radius: var(--radius-lg);
+  padding: 16px 20px; width: 100%; display: flex; align-items: center; gap: 16px;
+  border: 2px solid rgba(255,255,255,0.12);
+}
+.customer-avatar { font-size: clamp(2rem, 6vw, 3rem); flex-shrink: 0; }
+.customer-text { flex: 1; }
+.customer-text .ct-says { font-size: 0.8rem; color: var(--c-muted); }
+.customer-text .ct-amount {
+  font-size: clamp(1.2rem, 4vw, 1.6rem); font-weight: 900;
+  color: var(--c-green);
+}
+.customer-text .ct-money {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center;
+}
+
+/* ===== CONFETTI ===== */
+.confetti-container {
+  position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden;
+}
+.confetto {
+  position: absolute; top: -20px; width: 10px; height: 10px;
+  border-radius: 2px; animation: fall linear forwards;
+}
+@keyframes fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* ===== NEXT BUTTON AREA ===== */
+.next-area {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 800;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+.modal-box {
+  background: linear-gradient(145deg, #1a1648, #302b63);
+  border: 2px solid rgba(108,99,255,0.4);
+  border-radius: var(--radius-lg); padding: 36px 32px;
+  max-width: 480px; width: 100%; text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.modal-box .modal-emoji { font-size: 4rem; margin-bottom: 12px; }
+.modal-box .modal-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 8px; }
+.modal-box .modal-text { color: var(--c-muted); margin-bottom: 24px; line-height: 1.5; }
+.modal-box .modal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .level-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .level-card { padding: 14px 8px; }
+  .game-grid { grid-template-columns: 1fr; }
+  .keyboard-panel { border-radius: 20px 20px 0 0; padding: 18px 14px 28px; }
+  .key { font-size: 1.2rem; padding: 14px 6px; }
+}
+@media (min-width: 1024px) {
+  .game-area { flex-direction: row; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .game-area .full-width { width: 100%; }
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(108,99,255,0.4); border-radius: 3px; }
+
+/* ===== PROGRESS DOTS ===== */
+.progress-dots {
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 4px 0;
+}
+.pdot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+.pdot.done { background: var(--c-green); box-shadow: 0 0 8px rgba(6,214,160,0.6); }
+.pdot.current { background: var(--c-yellow); box-shadow: 0 0 8px rgba(255,214,10,0.6); animation: pulse-dot 1s infinite; }
+@keyframes pulse-dot { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+/* Fullscreen */
+:fullscreen body, :-webkit-full-screen body { overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<!-- Stars canvas -->
+<canvas id="stars-canvas"></canvas>
+<!-- Confetti -->
+<div class="confetti-container" id="confetti-container"></div>
+
+<!-- ===== MENU SCREEN ===== -->
+<div id="menu-screen" class="screen active">
+  <div style="position:fixed;top:12px;right:12px;z-index:10;">
+    <button class="btn-icon" onclick="toggleFullscreen()" title="Pantalla completa" style="background:rgba(108,99,255,0.2);border:2px solid rgba(108,99,255,0.4);color:white;font-size:1.3rem;width:46px;height:46px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;">⛶</button>
+  </div>
+  <div class="logo-area">
+    <span class="logo-emoji">🪙</span>
+    <h1 class="logo-title">Aprendemos a usar el dinero</h1>
+    <p class="logo-sub">¡Juega, aprende y conviértete en un experto!</p>
+  </div>
+
+  <p class="section-title">🎯 Elige tu nivel</p>
+  <div class="level-grid">
+    <div class="level-card l1" id="lvl-1" onclick="selectLevel(1)">
+      <span class="lc-emoji">🌱</span>
+      <div class="lc-name">1º Primaria</div>
+      <div class="lc-desc">Solo euros o solo céntimos</div>
+    </div>
+    <div class="level-card l2" id="lvl-2" onclick="selectLevel(2)">
+      <span class="lc-emoji">⭐</span>
+      <div class="lc-name">2º Primaria</div>
+      <div class="lc-desc">Euros y céntimos</div>
+    </div>
+    <div class="level-card l3" id="lvl-3" onclick="selectLevel(3)">
+      <span class="lc-emoji">🚀</span>
+      <div class="lc-name">Avanzado</div>
+      <div class="lc-desc">Todos los formatos</div>
+    </div>
+  </div>
+
+  <p class="section-title">🎮 Elige el juego</p>
+  <div class="game-grid">
+    <div class="game-card g1" onclick="startGame('piggy')">
+      <span class="gc-emoji">🐷</span>
+      <div class="gc-name">Las huchas</div>
+      <div class="gc-desc">¿Cuánto dinero hay en la hucha?</div>
+    </div>
+    <div class="game-card g2" onclick="startGame('exact')">
+      <span class="gc-emoji">🛍️</span>
+      <div class="gc-name">El dinero exacto</div>
+      <div class="gc-desc">Paga el precio justo del producto</div>
+    </div>
+    <div class="game-card g3" onclick="startGame('change')">
+      <span class="gc-emoji">🧾</span>
+      <div class="gc-name">La caja del supermercado</div>
+      <div class="gc-desc">¿Cuánto dinero devuelves?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="game-screen" class="screen">
+  <!-- Top bar -->
+  <div class="top-bar">
+    <button class="btn-icon" onclick="goToMenu()" title="Volver al menú">🏠</button>
+    <div class="top-bar-title" id="game-title">Las Huchas</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;align-items:center;gap:6px;background:rgba(255,214,10,0.15);border:1px solid rgba(255,214,10,0.3);border-radius:20px;padding:4px 12px;">
+        <span style="font-size:1rem;">⭐</span>
+        <span id="score-display" style="font-size:1rem;font-weight:900;color:var(--c-yellow);">0</span>
+      </div>
+      <span class="level-badge" id="level-badge">1º</span>
+      <button class="btn-icon" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+    </div>
+  </div>
+  <div class="game-area" id="game-area">
+    <!-- Game content injected here -->
+  </div>
+</div>
+
+<!-- ===== FLOATING KEYBOARD ===== -->
+<div class="keyboard-overlay" id="keyboard-overlay" onclick="closeKeyboard(event)">
+  <div class="keyboard-panel" onclick="event.stopPropagation()">
+    <div class="keyboard-input-display" id="kb-display">_</div>
+    <div class="keyboard-hint" id="kb-hint">Escribe tu respuesta</div>
+    <div class="keyboard-grid">
+      <button class="key" onclick="kbPress('7')">7</button>
+      <button class="key" onclick="kbPress('8')">8</button>
+      <button class="key" onclick="kbPress('9')">9</button>
+      <button class="key key-del" onclick="kbDel()">⌫</button>
+      <button class="key" onclick="kbPress('4')">4</button>
+      <button class="key" onclick="kbPress('5')">5</button>
+      <button class="key" onclick="kbPress('6')">6</button>
+      <button class="key key-action" onclick="kbClear()">C</button>
+      <button class="key" onclick="kbPress('1')">1</button>
+      <button class="key" onclick="kbPress('2')">2</button>
+      <button class="key" onclick="kbPress('3')">3</button>
+      <button class="key key-action key-comma" onclick="kbPress(',')">&#44;</button>
+      <button class="key key-zero" onclick="kbPress('0')">0</button>
+      <button class="key key-ok" onclick="kbOk()">✓ OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-emoji" id="modal-emoji">🎉</div>
+    <div class="modal-title" id="modal-title">¡Muy bien!</div>
+    <div class="modal-text" id="modal-text"></div>
+    <div class="modal-btns" id="modal-btns"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STARS BACKGROUND
+// ============================================================
+(function() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function createStars() {
+    stars = [];
+    for (let i = 0; i < 150; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.3,
+        a: Math.random(),
+        da: (Math.random() - 0.5) * 0.008,
+        speed: Math.random() * 0.3 + 0.05
+      });
+    }
+  }
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.a += s.da;
+      if (s.a <= 0 || s.a >= 1) s.da = -s.da;
+      s.y += s.speed;
+      if (s.y > canvas.height) s.y = 0;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  window.addEventListener('resize', () => { resize(); createStars(); });
+  resize(); createStars(); drawStars();
+})();
+
+// ============================================================
+// AUDIO ENGINE
+// ============================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+function playTone(freq, type='sine', duration=0.15, vol=0.3, delay=0) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + duration);
+  } catch(e) {}
+}
+function playClick() { playTone(800, 'sine', 0.08, 0.15); }
+function playCoin() {
+  playTone(1200, 'sine', 0.1, 0.2);
+  playTone(1600, 'sine', 0.08, 0.15, 0.08);
+}
+function playSuccess() {
+  [523,659,784,1047].forEach((f,i) => playTone(f, 'sine', 0.2, 0.25, i*0.1));
+}
+function playError() {
+  playTone(200, 'sawtooth', 0.3, 0.2);
+  playTone(150, 'sawtooth', 0.3, 0.15, 0.15);
+}
+function playKeypress() { playTone(600, 'triangle', 0.06, 0.1); }
+function playWow() {
+  [523,587,659,698,784,880,988,1047].forEach((f,i) => playTone(f,'sine',0.15,0.2,i*0.07));
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+function launchConfetti() {
+  const container = document.getElementById('confetti-container');
+  const colors = ['#ffd60a','#f953c6','#6c63ff','#06d6a0','#ff6b35','#ef476f','#118ab2'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetto';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    el.style.width = (Math.random() * 10 + 5) + 'px';
+    el.style.height = (Math.random() * 10 + 5) + 'px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    el.style.animationDelay = (Math.random() * 0.5) + 's';
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+let currentLevel = 1;
+let currentGame = 'piggy';
+let kbValue = '';
+let kbCallback = null;
+let kbTarget = null;
+let score = 0;
+
+function addScore(pts) {
+  score += pts;
+  const el = document.getElementById('score-display');
+  if (el) el.textContent = score;
+}
+
+const LEVEL_NAMES = { 1: '1º Primaria', 2: '2º Primaria', 3: 'Avanzado' };
+const LEVEL_BADGES = { 1: '1º 🌱', 2: '2º ⭐', 3: '🚀' };
+const GAME_TITLES = { piggy: '🐷 Las Huchas', exact: '🛍️ El Dinero Exacto', change: '🧾 La Caja del Supermercado' };
+
+// ============================================================
+// CURRENCY DATA
+// ============================================================
+// Values in cents
+const COINS = [
+  { val: 1,   label: '1c',   cls: 'coin c1',   txt: '1c' },
+  { val: 2,   label: '2c',   cls: 'coin c2',   txt: '2c' },
+  { val: 5,   label: '5c',   cls: 'coin c5',   txt: '5c' },
+  { val: 10,  label: '10c',  cls: 'coin c10',  txt: '10c' },
+  { val: 20,  label: '20c',  cls: 'coin c20',  txt: '20c' },
+  { val: 50,  label: '50c',  cls: 'coin c50',  txt: '50c' },
+  { val: 100, label: '1€',   cls: 'coin c100', txt: '1€' },
+  { val: 200, label: '2€',   cls: 'coin c200', txt: '2€' },
+];
+const BILLS = [
+  { val: 500,   label: '5€',   cls: 'bill b500',   txt: '5€' },
+  { val: 1000,  label: '10€',  cls: 'bill b1000',  txt: '10€' },
+  { val: 2000,  label: '20€',  cls: 'bill b2000',  txt: '20€' },
+  { val: 5000,  label: '50€',  cls: 'bill b5000',  txt: '50€' },
+  { val: 10000, label: '100€', cls: 'bill b10000', txt: '100€' },
+  { val: 20000, label: '200€', cls: 'bill b20000', txt: '200€' },
+  { val: 50000, label: '500€', cls: 'bill b50000', txt: '500€' },
+];
+const ALL_MONEY = [...COINS, ...BILLS];
+
+// ============================================================
+// PRODUCTS DATABASE (value in cents)
+// ============================================================
+const PRODUCTS = [
+  // Simple (1st grade)
+  { name:'Manzana',       emoji:'🍎', l1:50,    l2:75,   l3:79  },
+  { name:'Plátano',       emoji:'🍌', l1:30,    l2:35,   l3:39  },
+  { name:'Naranja',       emoji:'🍊', l1:40,    l2:45,   l3:49  },
+  { name:'Leche',         emoji:'🥛', l1:100,   l2:89,   l3:95  },
+  { name:'Pan',           emoji:'🍞', l1:100,   l2:120,  l3:115 },
+  { name:'Huevo',         emoji:'🥚', l1:20,    l2:25,   l3:28  },
+  { name:'Galletas',      emoji:'🍪', l1:200,   l2:185,  l3:199 },
+  { name:'Zumo',          emoji:'🧃', l1:100,   l2:150,  l3:149 },
+  { name:'Chicle',        emoji:'🫧', l1:10,    l2:15,   l3:19  },
+  { name:'Caramelo',      emoji:'🍬', l1:5,     l2:10,   l3:12  },
+  { name:'Chocolate',     emoji:'🍫', l1:100,   l2:125,  l3:119 },
+  { name:'Helado',        emoji:'🍦', l1:100,   l2:150,  l3:175 },
+  { name:'Bocadillo',     emoji:'🥪', l1:200,   l2:225,  l3:249 },
+  { name:'Pizza',         emoji:'🍕', l1:500,   l2:450,  l3:475 },
+  { name:'Hamburguesa',   emoji:'🍔', l1:500,   l2:550,  l3:595 },
+  { name:'Patatas fritas',emoji:'🍟', l1:200,   l2:250,  l3:245 },
+  { name:'Refresco',      emoji:'🥤', l1:100,   l2:125,  l3:139 },
+  { name:'Agua',          emoji:'💧', l1:50,    l2:65,   l3:69  },
+  { name:'Yogur',         emoji:'🍶', l1:100,   l2:80,   l3:85  },
+  { name:'Queso',         emoji:'🧀', l1:200,   l2:250,  l3:289 },
+  { name:'Jamón',         emoji:'🥩', l1:500,   l2:350,  l3:399 },
+  { name:'Cereales',      emoji:'🌾', l1:200,   l2:275,  l3:299 },
+  { name:'Mermelada',     emoji:'🍓', l1:200,   l2:185,  l3:195 },
+  { name:'Aceite',        emoji:'🫙',  l1:500,   l2:425,  l3:499 },
+  { name:'Patatas',       emoji:'🥔', l1:100,   l2:90,   l3:98  },
+  { name:'Tomate',        emoji:'🍅', l1:50,    l2:60,   l3:67  },
+  { name:'Zanahoria',     emoji:'🥕', l1:30,    l2:45,   l3:49  },
+  { name:'Lechuga',       emoji:'🥬', l1:100,   l2:89,   l3:95  },
+  { name:'Pepino',        emoji:'🥒', l1:50,    l2:55,   l3:59  },
+  { name:'Pera',          emoji:'🍐', l1:40,    l2:55,   l3:59  },
+  { name:'Fresa',         emoji:'🍓', l1:200,   l2:175,  l3:189 },
+  { name:'Kiwi',          emoji:'🥝', l1:50,    l2:65,   l3:69  },
+  { name:'Melocotón',     emoji:'🍑', l1:50,    l2:65,   l3:79  },
+  { name:'Uvas',          emoji:'🍇', l1:200,   l2:175,  l3:189 },
+  { name:'Lápiz',         emoji:'✏️', l1:50,    l2:55,   l3:59  },
+  { name:'Goma',          emoji:'🧹', l1:20,    l2:25,   l3:29  },
+  { name:'Cuaderno',      emoji:'📓', l1:100,   l2:125,  l3:149 },
+  { name:'Regla',         emoji:'📏', l1:50,    l2:65,   l3:79  },
+  { name:'Tijeras',       emoji:'✂️', l1:200,   l2:195,  l3:225 },
+  { name:'Rotulador',     emoji:'🖊️', l1:100,   l2:95,   l3:119 },
+  { name:'Pegatina',      emoji:'⭐', l1:10,    l2:15,   l3:19  },
+  { name:'Globo',         emoji:'🎈', l1:20,    l2:25,   l3:29  },
+  { name:'Crayón',        emoji:'🖍️', l1:50,    l2:75,   l3:89  },
+  { name:'Calcetines',    emoji:'🧦', l1:200,   l2:195,  l3:249 },
+  { name:'Sombrero',      emoji:'🧢', l1:500,   l2:495,  l3:599 },
+  { name:'Mochila',       emoji:'🎒', l1:1000,  l2:1250, l3:1499},
+  { name:'Pelota',        emoji:'⚽', l1:500,   l2:550,  l3:599 },
+  { name:'Libro',         emoji:'📚', l1:1000,  l2:895,  l3:999 },
+  { name:'Muñeca',        emoji:'🧸', l1:1000,  l2:1250, l3:1499},
+  { name:'Coche de juguete',emoji:'🚗', l1:500, l2:650,  l3:799 },
+];
+
+// ============================================================
+// LEVEL-BASED GENERATION
+// ============================================================
+function getProductPrice(product) {
+  const key = currentLevel === 1 ? 'l1' : currentLevel === 2 ? 'l2' : 'l3';
+  return product[key];
+}
+
+// Generate money for piggy bank based on level
+function generatePiggyMoney() {
+  let totalCents;
+  let pieces = [];
+  let isEurosMode = false;
+
+  if (currentLevel === 1) {
+    // Only whole euros OR only cents (no mix)
+    if (Math.random() < 0.5) {
+      // --- EUROS ONLY mode ---
+      // Use monedas de 1€ y 2€ y billetes de 5€, 10€, 20€ y 50€
+      // Amount: random between 1€ and 50€ (whole euros only)
+      isEurosMode = true;
+      const euroAmounts = [1,2,3,4,5,6,7,8,9,10,15,20,25,30,50];
+      const targetEuros = euroAmounts[Math.floor(Math.random() * euroAmounts.length)];
+      totalCents = targetEuros * 100;
+      // Build pieces using only euro-denomination coins and bills (no cents)
+      const euroDenoms = [5000, 2000, 1000, 500, 200, 100]; // 50€,20€,10€,5€,2€,1€
+      pieces = makeChangeWithDenoms(totalCents, euroDenoms);
+    } else {
+      // --- CENTS ONLY mode ---
+      // Only use valid cent coins: 1c, 2c, 5c, 10c, 20c, 50c
+      // Total must be between 1 and 99 (never a full euro)
+      const centCombos = [
+        [10,20,10,5],   // 45c
+        [50,20,5,2],    // 77c
+        [20,20,10],     // 50c
+        [10,10,5,2,1],  // 28c
+        [50,10,5],      // 65c
+        [20,10,5,2,1],  // 38c
+        [50,20],        // 70c
+        [20,10,5],      // 35c
+        [10,5,2,1],     // 18c
+        [50,20,10,5],   // 85c
+        [20,5,2,2,1],   // 30c
+        [50,20,5,2,1],  // 78c
+        [10,2,1],       // 13c
+        [20,20,5,2,1],  // 48c
+        [50,10,2],      // 62c
+        [5,2,2],        // 9c
+        [20,10,2,2,1],  // 35c
+        [50,5,2,2],     // 59c
+        [10,5,5,2,1],   // 23c
+        [20,5,2,1],     // 28c
+        [50,20,20],     // 90c
+        [50,10,10,5,2], // 77c
+        [20,20,10,5,2], // 57c
+        [1,2,2,5],      // 10c
+        [50,5,1,1,1,1], // 59c
+      ];
+      const combo = centCombos[Math.floor(Math.random() * centCombos.length)];
+      pieces = [...combo]; // already valid coin values
+      totalCents = pieces.reduce((a,b) => a+b, 0);
+      // Safety check: must be 1-99
+      if (totalCents <= 0 || totalCents >= 100) {
+        pieces = [20, 10, 5, 2, 1]; totalCents = 38;
+      }
+    }
+  } else if (currentLevel === 2) {
+    // Mix: 1-15 euros + some cents
+    const euros = Math.floor(Math.random() * 15) + 1;
+    const centVals = [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 85, 90, 95];
+    const extraCents = centVals[Math.floor(Math.random() * centVals.length)];
+    totalCents = euros * 100 + extraCents;
+    pieces = makeChange(totalCents);
+  } else {
+    // Advanced: any amount up to 200€
+    totalCents = Math.floor(Math.random() * 19999) + 1;
+    if (Math.random() < 0.3) totalCents = Math.round(totalCents / 5) * 5;
+    pieces = makeChange(totalCents);
+  }
+
+  // Shuffle pieces for display
+  pieces.sort(() => Math.random() - 0.5);
+  return { totalCents, pieces, isEurosMode };
+}
+
+// Make change using ONLY specific denominations (for level 1 purity)
+function makeChangeWithDenoms(amountCents, denoms) {
+  let remaining = amountCents;
+  const result = [];
+  for (const d of denoms) {
+    while (remaining >= d) {
+      result.push(d);
+      remaining -= d;
+    }
+  }
+  return result;
+}
+
+// Make change: greedy algorithm
+function makeChange(amountCents) {
+  const denominations = [50000,20000,10000,5000,2000,1000,500,200,100,50,20,10,5,2,1];
+  let remaining = amountCents;
+  const result = [];
+  for (const d of denominations) {
+    while (remaining >= d) {
+      result.push(d);
+      remaining -= d;
+    }
+  }
+  return result;
+}
+
+function valToDenomInfo(val) {
+  const all = [...COINS, ...BILLS];
+  return all.find(m => m.val === val) || { val, label: val+'c', cls: 'coin c1', txt: val+'c' };
+}
+
+function renderCoin(info, extra='') {
+  return `<div class="${info.cls}" ${extra}>${info.txt}</div>`;
+}
+
+function formatMoney(cents) {
+  if (currentLevel === 1) {
+    if (cents % 100 === 0) {
+      const e = cents / 100;
+      return e === 1 ? '1 euro' : `${e} euros`;
+    } else {
+      return `${cents} céntimos`;
+    }
+  } else if (currentLevel === 2) {
+    const euros = Math.floor(cents / 100);
+    const cts = cents % 100;
+    if (euros === 0) return `${cts} céntimo${cts !== 1 ? 's' : ''}`;
+    if (cts === 0) return euros === 1 ? '1 euro' : `${euros} euros`;
+    return `${euros} euro${euros !== 1 ? 's' : ''} y ${cts} céntimo${cts !== 1 ? 's' : ''}`;
+  } else {
+    // Advanced: show in euros with comma
+    const euros = Math.floor(cents / 100);
+    const cts = cents % 100;
+    if (cts === 0) return euros === 1 ? '1 euro' : `${euros} euros`;
+    return `${euros},${String(cts).padStart(2,'0')} €`;
+  }
+}
+
+function formatMoneyShort(cents) {
+  const euros = Math.floor(cents / 100);
+  const cts = cents % 100;
+  if (cts === 0) return `${euros}€`;
+  if (euros === 0) return `${cts}c`;
+  return `${euros},${String(cts).padStart(2,'0')}€`;
+}
+
+// ============================================================
+// ANSWER PARSING
+// ============================================================
+function parseAnswer(str, expectedCents) {
+  // Clean input
+  str = str.trim().replace(/\s+/g,' ');
+  const raw = str.replace(',', '.').replace(/[^0-9.]/g,'');
+  const num = parseFloat(raw);
+  if (isNaN(num)) return null;
+
+  if (currentLevel === 1) {
+    // Must be only cents OR only whole euros
+    // The display appends "céntimos" or "euros" so we trust the displayed text
+    return Math.round(num); // Will be interpreted by caller
+  }
+  return Math.round(num * 100); // euros -> cents
+}
+
+// For piggy bank: the keyboard shows raw number, we infer the unit
+function parsePiggyAnswer(str, expectedCents) {
+  str = str.trim().replace(',', '.');
+  const num = parseFloat(str);
+  if (isNaN(num)) return null;
+  if (currentLevel === 1) {
+    if (expectedCents % 100 === 0) {
+      // User types "3" meaning 3 euros = 300 cents
+      return Math.round(num) * 100;
+    } else {
+      // User types "38" meaning 38 cents
+      return Math.round(num);
+    }
+  } else if (currentLevel === 2) {
+    // User types e.g. "3,50" meaning 3 euros 50 cents = 350 cents
+    return Math.round(num * 100);
+  } else {
+    // Advanced: if it has decimal it's euros; if large integer assume cents
+    if (str.includes('.') || num < 200) {
+      return Math.round(num * 100);
+    }
+    return Math.round(num); // large integer = cents
+  }
+}
+
+function getKbHint(expectedCents) {
+  if (currentLevel === 1) {
+    if (expectedCents % 100 === 0) {
+      return '✏️ Escribe cuántos euros hay en la hucha';
+    } else {
+      return '✏️ Escribe cuántos céntimos hay en la hucha';
+    }
+  } else if (currentLevel === 2) {
+    const e = Math.floor(expectedCents / 100);
+    const c = expectedCents % 100;
+    if (e === 0) return '✏️ Son solo céntimos — escribe el número';
+    if (c === 0) return '✏️ Son euros exactos — escribe el número';
+    return '✏️ Hay euros y céntimos — usa la coma para separar (ej: 1,50)';
+  } else {
+    return '✏️ Escribe la cantidad total';
+  }
+}
+
+function getExpectedDisplay(expectedCents) {
+  return formatMoney(expectedCents);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function selectLevel(l) {
+  currentLevel = l;
+  document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('lvl-' + l).classList.add('selected');
+  playClick();
+}
+
+function startGame(game) {
+  if (!currentLevel) {
+    // Default to level 1
+    selectLevel(1);
+  }
+  currentGame = game;
+  document.getElementById('game-title').textContent = GAME_TITLES[game];
+  document.getElementById('level-badge').textContent = LEVEL_BADGES[currentLevel];
+  showScreen('game-screen');
+  renderGame();
+}
+
+function goToMenu() {
+  playClick();
+  closeKeyboard();
+  showScreen('menu-screen');
+}
+
+function toggleFullscreen() {
+  playClick();
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+// ============================================================
+// FLOATING KEYBOARD
+// ============================================================
+function openKeyboard(hint, callback, target) {
+  kbValue = '';
+  kbCallback = callback;
+  kbTarget = target;
+  updateKbDisplay();
+  document.getElementById('kb-hint').textContent = hint;
+  document.getElementById('keyboard-overlay').classList.add('open');
+}
+
+function closeKeyboard(e) {
+  if (!e || e.target === document.getElementById('keyboard-overlay')) {
+    document.getElementById('keyboard-overlay').classList.remove('open');
+  }
+}
+
+function updateKbDisplay() {
+  const d = document.getElementById('kb-display');
+  d.textContent = kbValue || '_';
+}
+
+function kbPress(c) {
+  playKeypress();
+  if (c === ',' && kbValue.includes(',')) return;
+  if (kbValue === '0' && c !== ',') { kbValue = c; updateKbDisplay(); return; }
+  if (kbValue.length >= 8) return;
+  kbValue += c;
+  updateKbDisplay();
+}
+
+function kbDel() {
+  playKeypress();
+  kbValue = kbValue.slice(0,-1);
+  updateKbDisplay();
+}
+
+function kbClear() {
+  playKeypress();
+  kbValue = '';
+  updateKbDisplay();
+}
+
+function kbOk() {
+  if (!kbValue) return;
+  playClick();
+  document.getElementById('keyboard-overlay').classList.remove('open');
+  if (kbCallback) kbCallback(kbValue);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function showModal(emoji, title, text, btns) {
+  document.getElementById('modal-emoji').textContent = emoji;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-text').textContent = text;
+  const btnsEl = document.getElementById('modal-btns');
+  btnsEl.innerHTML = btns.map(b => `<button class="btn ${b.cls || 'btn-primary'}" onclick="${b.action}">${b.label}</button>`).join('');
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ============================================================
+// GAME ROUTER
+// ============================================================
+function renderGame() {
+  if (currentGame === 'piggy') renderPiggy();
+  else if (currentGame === 'exact') renderExact();
+  else if (currentGame === 'change') renderChange();
+}
+
+// ============================================================
+// GAME 1: PIGGY BANK (Las Huchas)
+// ============================================================
+let piggyState = {};
+
+function renderPiggy() {
+  const area = document.getElementById('game-area');
+  const { totalCents, pieces } = generatePiggyMoney();
+  piggyState = { totalCents, userAnswer: '', answered: false, attempts: 0 };
+
+  // Show each coin individually (educational: kids count each one)
+  const coinsHtml = pieces.map(v => {
+    const info = valToDenomInfo(v);
+    return `<div class="coin-item">${renderCoin(info)}</div>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="piggy-container full-width" style="max-width:600px">
+      <div class="piggy-emoji">🐷</div>
+      <p style="font-size:1.1rem;font-weight:700;color:var(--c-muted)">¿Cuánto dinero hay en la hucha?</p>
+      <div class="coins-display">${coinsHtml}</div>
+    </div>
+
+    <div class="answer-area full-width" style="max-width:600px">
+      <div class="answer-label">Tu respuesta</div>
+      <div class="answer-display" id="piggy-answer" onclick="openPiggyKeyboard()" title="Toca para responder">
+        <span id="piggy-ans-text">Toca para responder</span>
+      </div>
+      <div class="feedback-msg neutral" id="piggy-feedback">¡Cuenta todas las monedas!</div>
+      <div class="next-area">
+        <button class="btn btn-primary" id="piggy-check-btn" onclick="checkPiggy()">🔍 Comprobar</button>
+        <button class="btn btn-yellow" onclick="renderPiggy()">⏭️ Nueva hucha</button>
+      </div>
+    </div>
+  `;
+}
+
+function openPiggyKeyboard() {
+  // Toggle comma key visibility based on level
+  const commaKey = document.querySelector('.key-comma');
+  if (commaKey) commaKey.style.visibility = (currentLevel === 1) ? 'hidden' : 'visible';
+  openKeyboard(getKbHint(piggyState.totalCents), (val) => {
+    piggyState.userAnswer = val;
+    // Show formatted preview in answer box
+    const display = document.getElementById('piggy-ans-text');
+    let shown = val;
+    if (currentLevel === 1) {
+      if (piggyState.totalCents % 100 === 0) {
+        const n = parseInt(val);
+        shown = isNaN(n) ? val : (n === 1 ? '1 euro' : `${n} euros`);
+      } else {
+        const n = parseInt(val);
+        shown = isNaN(n) ? val : (n === 1 ? '1 céntimo' : `${n} céntimos`);
+      }
+    } else if (currentLevel === 2) {
+      const parsed = parseFloat(val.replace(',','.'));
+      if (!isNaN(parsed)) {
+        const cents = Math.round(parsed * 100);
+        const e = Math.floor(cents/100), c = cents%100;
+        if (c === 0) shown = `${e} euro${e!==1?'s':''}`;
+        else shown = `${e} euro${e!==1?'s':''} y ${c} céntimo${c!==1?'s':''}`;
+      }
+    } else {
+      shown = val + ' €';
+    }
+    display.textContent = shown;
+    document.getElementById('piggy-answer').classList.remove('correct','wrong');
+    document.getElementById('piggy-feedback').className = 'feedback-msg neutral';
+    document.getElementById('piggy-feedback').textContent = '¡Cuenta todas las monedas!';
+  });
+}
+
+function checkPiggy() {
+  const ans = piggyState.userAnswer;
+  if (!ans) { openPiggyKeyboard(); return; }
+  const parsed = parsePiggyAnswer(ans, piggyState.totalCents);
+  const adisplay = document.getElementById('piggy-answer');
+  const feedback = document.getElementById('piggy-feedback');
+  piggyState.attempts++;
+
+  if (parsed === piggyState.totalCents) {
+    adisplay.classList.remove('wrong'); adisplay.classList.add('correct');
+    feedback.className = 'feedback-msg correct';
+    const msgs = ['🎉 ¡Excelente! ¡Lo has conseguido!','⭐ ¡Genial! ¡Eres un crack!','🌟 ¡Perfecto! ¡Muy bien!','🏆 ¡Increíble! ¡Lo has hecho muy bien!','🎊 ¡Fantástico! ¡Eres muy listo/a!'];
+    feedback.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    addScore(10);
+    playSuccess(); launchConfetti();
+  } else {
+    adisplay.classList.remove('correct'); adisplay.classList.add('wrong');
+    feedback.className = 'feedback-msg wrong';
+    const msgs = ['❌ No es correcto. ¡Inténtalo de nuevo!','🔄 ¡Vuelve a contar con calma!','💪 ¡Tú puedes! ¡Inténtalo otra vez!'];
+    feedback.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    if (piggyState.attempts >= 3) {
+      feedback.textContent = `💡 La respuesta es: ${getExpectedDisplay(piggyState.totalCents)}`;
+    }
+    playError();
+    setTimeout(() => openPiggyKeyboard(), 900);
+  }
+}
+
+// ============================================================
+// GAME 2: EXACT MONEY (El Dinero Exacto)
+// ============================================================
+let exactState = {};
+
+// For levels 2 & 3: all available denominations
+function getMoneyForLevel() {
+  if (currentLevel === 2) {
+    return [...COINS, ...BILLS.slice(0, 3)]; // up to 20€ bills
+  } else if (currentLevel === 3) {
+    return ALL_MONEY;
+  }
+  // Level 1: returns ALL denominations – but the caller must filter by
+  // euros-only or cents-only depending on the price. Use getMoneyForLevel1().
+  return [...COINS, ...BILLS.slice(0, 4)]; // fallback: up to 50€
+}
+
+// Level 1: return ONLY cent coins (1c..50c) or ONLY euro denominations
+// depending on whether the price is pure cents (< 100) or whole euros.
+function getMoneyForLevel1(priceCents) {
+  const isEuros = priceCents % 100 === 0; // price is whole euros
+  if (isEuros) {
+    // Monedas de 1€ y 2€ + billetes de 5€, 10€, 20€, 50€
+    return [
+      { val: 100,  label: '1€',  cls: 'coin c100', txt: '1€'  },
+      { val: 200,  label: '2€',  cls: 'coin c200', txt: '2€'  },
+      { val: 500,  label: '5€',  cls: 'bill b500',  txt: '5€'  },
+      { val: 1000, label: '10€', cls: 'bill b1000', txt: '10€' },
+      { val: 2000, label: '20€', cls: 'bill b2000', txt: '20€' },
+      { val: 5000, label: '50€', cls: 'bill b5000', txt: '50€' },
+    ].filter(m => m.val <= priceCents); // only show denominations ≤ price
+  } else {
+    // Solo monedas de céntimos: 1c, 2c, 5c, 10c, 20c, 50c
+    return [
+      { val: 1,  label: '1c',  cls: 'coin c1',  txt: '1c'  },
+      { val: 2,  label: '2c',  cls: 'coin c2',  txt: '2c'  },
+      { val: 5,  label: '5c',  cls: 'coin c5',  txt: '5c'  },
+      { val: 10, label: '10c', cls: 'coin c10', txt: '10c' },
+      { val: 20, label: '20c', cls: 'coin c20', txt: '20c' },
+      { val: 50, label: '50c', cls: 'coin c50', txt: '50c' },
+    ].filter(m => m.val <= priceCents);
+  }
+}
+
+function renderExact() {
+  const area = document.getElementById('game-area');
+  const prods = PRODUCTS.filter(p => getProductPrice(p) > 0);
+  const product = prods[Math.floor(Math.random() * prods.length)];
+  const price = getProductPrice(product);
+
+  exactState = {
+    product, price,
+    counter: [], // array of coin values placed
+    answered: false
+  };
+
+  const moneyItems = currentLevel === 1 ? getMoneyForLevel1(price) : getMoneyForLevel();
+  const moneyHtml = moneyItems.map(m =>
+    `<div class="money-grid-item" onclick="exactAddMoney(${m.val})" title="Añadir ${m.label}">
+      ${renderCoin(m)}
+      <span class="mg-label">${m.label}</span>
+    </div>`
+  ).join('');
+
+  const panelLabel = currentLevel === 1
+    ? (price < 100 ? '🪙 Elige las monedas de céntimos' : '💶 Elige las monedas y billetes')
+    : '💰 Elige las monedas y billetes';
+
+  area.innerHTML = `
+    <div class="product-card full-width" style="max-width:500px">
+      <div class="product-emoji">${product.emoji}</div>
+      <div class="product-name">${product.name}</div>
+      <div class="product-price">${formatMoney(price)}</div>
+    </div>
+
+    <div class="money-panel full-width" style="max-width:600px">
+      <div class="money-panel-title">${panelLabel}</div>
+      <div class="money-grid" id="exact-money-grid">${moneyHtml}</div>
+    </div>
+
+    <div class="counter-panel full-width" style="max-width:600px" id="exact-counter">
+      <span class="counter-label">🛒 Mostrador</span>
+      <div style="color:var(--c-muted);font-size:0.9rem;" id="exact-counter-empty">Toca el dinero para añadirlo aquí</div>
+      <div class="counter-total" id="exact-counter-total"></div>
+    </div>
+
+    <div class="feedback-msg neutral full-width" id="exact-feedback" style="max-width:600px">
+      Coloca el dinero exacto en el mostrador
+    </div>
+    <div class="next-area full-width" style="max-width:600px;justify-content:center">
+      <button class="btn btn-danger btn-sm" onclick="exactClear()">🗑️ Limpiar</button>
+      <button class="btn btn-primary" onclick="checkExact()">🔍 Comprobar</button>
+      <button class="btn btn-yellow" onclick="renderExact()">⏭️ Nuevo producto</button>
+    </div>
+  `;
+}
+
+function exactAddMoney(val) {
+  if (exactState.answered) return;
+  playCoin();
+  exactState.counter.push(val);
+  renderExactCounter();
+}
+
+function exactRemoveMoney(idx) {
+  playCoin();
+  exactState.counter.splice(idx, 1);
+  renderExactCounter();
+  document.getElementById('exact-feedback').className = 'feedback-msg neutral';
+  document.getElementById('exact-feedback').textContent = 'Coloca el dinero exacto en el mostrador';
+}
+
+function exactClear() {
+  playClick();
+  exactState.counter = [];
+  exactState.answered = false;
+  renderExactCounter();
+  document.getElementById('exact-feedback').className = 'feedback-msg neutral';
+  document.getElementById('exact-feedback').textContent = 'Coloca el dinero exacto en el mostrador';
+}
+
+function renderExactCounter() {
+  const panel = document.getElementById('exact-counter');
+  const emptyMsg = document.getElementById('exact-counter-empty');
+  const totalEl = document.getElementById('exact-counter-total');
+
+  // Remove old items (keep label, empty, total)
+  const oldItems = panel.querySelectorAll('.counter-item');
+  oldItems.forEach(el => el.remove());
+
+  if (exactState.counter.length === 0) {
+    emptyMsg.style.display = '';
+    totalEl.textContent = '';
+    return;
+  }
+  emptyMsg.style.display = 'none';
+
+  const total = exactState.counter.reduce((a,b) => a+b, 0);
+  exactState.counter.forEach((val, idx) => {
+    const info = valToDenomInfo(val);
+    const item = document.createElement('div');
+    item.className = 'counter-item';
+    item.innerHTML = `${renderCoin(info)}<div class="remove-badge">✕</div>`;
+    item.onclick = () => exactRemoveMoney(idx);
+    // Insert before totalEl
+    panel.insertBefore(item, totalEl);
+  });
+
+  const diff = total - exactState.price;
+  let totalText = `Total: ${formatMoney(total)}`;
+  totalEl.textContent = totalText;
+  totalEl.style.color = 'var(--c-yellow)';
+}
+
+function checkExact() {
+  const total = exactState.counter.reduce((a,b) => a+b, 0);
+  const feedback = document.getElementById('exact-feedback');
+  if (exactState.counter.length === 0) {
+    feedback.className = 'feedback-msg wrong';
+    feedback.textContent = '⚠️ ¡Añade dinero al mostrador primero!';
+    return;
+  }
+  if (total === exactState.price) {
+    feedback.className = 'feedback-msg correct';
+    const msgs = ['🎉 ¡Perfecto! ¡Dinero exacto!','⭐ ¡Genial! ¡Lo has conseguido!','🏆 ¡Muy bien! ¡Eres un experto!','🌟 ¡Fantástico! ¡Monedas perfectas!'];
+    feedback.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    exactState.answered = true;
+    addScore(10);
+    playSuccess(); launchConfetti();
+  } else if (total > exactState.price) {
+    feedback.className = 'feedback-msg wrong';
+    feedback.textContent = currentLevel === 3
+      ? '❌ No es correcto. ¡Vuelve a intentarlo!'
+      : `❌ Has puesto demasiado: sobran ${formatMoney(total - exactState.price)}. ¡Quita alguna moneda!`;
+    playError();
+  } else {
+    feedback.className = 'feedback-msg wrong';
+    feedback.textContent = currentLevel === 3
+      ? '❌ No es correcto. ¡Vuelve a intentarlo!'
+      : `❌ Falta dinero: faltan ${formatMoney(exactState.price - total)}. ¡Añade más!`;
+    playError();
+  }
+}
+
+// ============================================================
+// GAME 3: SUPERMARKET (La Caja del Supermercado)
+// ============================================================
+let changeState = {};
+
+function generateCustomerPay(price) {
+  if (currentLevel === 1) {
+    if (price % 100 === 0) {
+      // Precio en euros exactos -> el cliente paga con billetes/monedas mayores (solo euros)
+      const euroOptions = [100, 200, 500, 1000, 2000, 5000].filter(v => v > price);
+      if (euroOptions.length === 0) return price + 100;
+      const candidates = euroOptions.slice(0, Math.min(2, euroOptions.length));
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    } else {
+      // Precio en céntimos (<100) -> el cliente paga con una moneda mayor (hasta 1€)
+      // para que el cambio sea solo en céntimos
+      const centOptions = [10, 20, 50, 100].filter(v => v > price);
+      return centOptions[0] || 100;
+    }
+  }
+
+  // Levels 2 & 3: The customer ALWAYS pays a whole-euro amount strictly GREATER than the price.
+  // This guarantees there is always change to return.
+  // Nice round amounts (in cents): 1€, 2€, 5€, 10€, 20€, 50€, 100€, 200€, 500€
+  const niceAmounts = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+
+  // Filter to amounts strictly greater than price
+  const over = niceAmounts.filter(v => v > price);
+  if (over.length === 0) return price + 100; // fallback
+
+  // For variety: pick randomly among the 2-3 smallest options above price
+  const candidates = over.slice(0, Math.min(3, over.length));
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function showChangeHint() {
+  const hint = document.getElementById('change-hint-text');
+  const btn  = document.getElementById('change-hint-btn');
+  if (hint) hint.style.display = 'block';
+  if (btn)  btn.style.display  = 'none';
+}
+
+function renderChange() {
+  const area = document.getElementById('game-area');
+  const prods = PRODUCTS.filter(p => getProductPrice(p) > 0);
+  const product = prods[Math.floor(Math.random() * prods.length)];
+  const price = getProductPrice(product);
+  const paid = generateCustomerPay(price);
+  const changeAmt = paid - price; // always > 0
+
+  // Pick a random customer avatar
+  const avatars = ['👦','👧','🧑','👨','👩','🧓','👴','👵','🧒'];
+  const avatar = avatars[Math.floor(Math.random() * avatars.length)];
+
+  // Show how the customer pays
+  const paidPieces = makeChange(paid);
+  const paidGroups = {};
+  paidPieces.forEach(v => { paidGroups[v] = (paidGroups[v]||0)+1; });
+  const paidHtml = Object.entries(paidGroups).sort((a,b)=>b[0]-a[0]).map(([v,count]) => {
+    const info = valToDenomInfo(Number(v));
+    return `<div class="coin-item" style="gap:2px">${renderCoin(info)}${count>1?`<span class="coin-count" style="font-size:0.7rem">x${count}</span>`:''}</div>`;
+  }).join('');
+
+  changeState = { product, price, paid, changeAmt, counter: [], answered: false };
+
+  // Available denominations for the cash register
+  let moneyItems;
+  if (currentLevel === 1) {
+    moneyItems = getMoneyForLevel1(changeAmt);
+    moneyItems = moneyItems.filter(m => m.val <= changeAmt);
+  } else {
+    moneyItems = getMoneyForLevel().filter(m => m.val <= changeAmt);
+  }
+  const moneyHtml = moneyItems.map(m =>
+    `<div class="money-grid-item" onclick="changeAddMoney(${m.val})" title="${m.label}">
+      ${renderCoin(m)}
+      <span class="mg-label">${m.label}</span>
+    </div>`
+  ).join('');
+
+  // Hint block: hidden by default for levels 1&2, absent for level 3
+  const hintBlock = currentLevel === 3 ? '' : `
+    <div style="width:100%;max-width:600px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <button id="change-hint-btn" class="btn btn-sm"
+        style="background:rgba(255,214,10,0.15);border:2px solid rgba(255,214,10,0.4);color:var(--c-yellow);font-size:0.9rem;padding:8px 20px;border-radius:14px;"
+        onclick="showChangeHint()">💡 Pedir ayuda</button>
+      <div id="change-hint-text" style="display:none;font-size:1rem;font-weight:800;
+        color:var(--c-yellow);background:rgba(255,214,10,0.1);border:2px solid rgba(255,214,10,0.3);
+        border-radius:14px;padding:10px 20px;text-align:center;">
+        💡 Cambio a devolver: ${formatMoney(changeAmt)}
+      </div>
+    </div>`;
+
+  area.innerHTML = `
+    <div class="product-card full-width" style="max-width:500px">
+      <div class="product-emoji">${product.emoji}</div>
+      <div class="product-name">${product.name}</div>
+      <div class="product-price">Precio: ${formatMoney(price)}</div>
+    </div>
+
+    <div class="customer-bubble full-width" style="max-width:600px">
+      <div class="customer-avatar">${avatar}</div>
+      <div class="customer-text">
+        <div class="ct-says">El cliente te da:</div>
+        <div class="ct-amount">${formatMoney(paid)}</div>
+        <div class="ct-money">${paidHtml}</div>
+      </div>
+    </div>
+
+    ${hintBlock}
+
+    <div class="money-panel full-width" style="max-width:600px">
+      <div class="money-panel-title">🏧 Caja registradora – Elige el cambio</div>
+      <div class="money-grid">${moneyHtml}</div>
+    </div>
+
+    <div class="counter-panel full-width" style="max-width:600px" id="change-counter">
+      <span class="counter-label">🔄 Cambio a entregar</span>
+      <div style="color:var(--c-muted);font-size:0.9rem;" id="change-counter-empty">Toca el dinero de la caja para añadirlo</div>
+      <div class="counter-total" id="change-counter-total"></div>
+    </div>
+
+    <div class="feedback-msg neutral full-width" id="change-feedback" style="max-width:600px">
+      ${currentLevel === 3 ? '🤔 ¿Cuánto dinero debes devolver al cliente? ¡Tú lo calculas!' : '¿Qué dinero devuelves al cliente?'}
+    </div>
+    <div class="next-area full-width" style="max-width:600px;justify-content:center">
+      <button class="btn btn-danger btn-sm" onclick="changeClear()">🗑️ Limpiar</button>
+      <button class="btn btn-primary" onclick="checkChange()">🔍 Comprobar</button>
+      <button class="btn btn-yellow" onclick="renderChange()">⏭️ Siguiente cliente</button>
+    </div>
+  `;
+}
+
+
+function changeAddMoney(val) {
+  if (changeState.answered) return;
+  playCoin();
+  changeState.counter.push(val);
+  renderChangeCounter();
+}
+
+function changeRemoveMoney(idx) {
+  playCoin();
+  changeState.counter.splice(idx, 1);
+  renderChangeCounter();
+  document.getElementById('change-feedback').className = 'feedback-msg neutral';
+  document.getElementById('change-feedback').textContent = '¿Cuánto dinero debes devolver?';
+}
+
+function changeClear() {
+  playClick();
+  changeState.counter = [];
+  changeState.answered = false;
+  renderChangeCounter();
+  const fb = document.getElementById('change-feedback');
+  if (fb) { fb.className = 'feedback-msg neutral'; fb.textContent = '¿Cuánto dinero debes devolver?'; }
+}
+
+function renderChangeCounter() {
+  const panel = document.getElementById('change-counter');
+  if (!panel) return;
+  const emptyMsg = document.getElementById('change-counter-empty');
+  const totalEl = document.getElementById('change-counter-total');
+
+  const oldItems = panel.querySelectorAll('.counter-item');
+  oldItems.forEach(el => el.remove());
+
+  if (changeState.counter.length === 0) {
+    emptyMsg.style.display = '';
+    totalEl.textContent = '';
+    return;
+  }
+  emptyMsg.style.display = 'none';
+
+  const total = changeState.counter.reduce((a,b) => a+b, 0);
+  changeState.counter.forEach((val, idx) => {
+    const info = valToDenomInfo(val);
+    const item = document.createElement('div');
+    item.className = 'counter-item';
+    item.innerHTML = `${renderCoin(info)}<div class="remove-badge">✕</div>`;
+    item.onclick = () => changeRemoveMoney(idx);
+    panel.insertBefore(item, totalEl);
+  });
+
+  const diff = total - changeState.changeAmt;
+  let totalText = `Total: ${formatMoney(total)}`;
+  totalEl.textContent = totalText;
+  totalEl.style.color = 'var(--c-yellow)';
+}
+
+function checkChange() {
+  const total = changeState.counter.reduce((a,b) => a+b, 0);
+  const feedback = document.getElementById('change-feedback');
+  if (!feedback) return;
+  if (changeState.counter.length === 0) {
+    feedback.className = 'feedback-msg wrong';
+    feedback.textContent = '⚠️ ¡Añade el dinero del cambio primero!';
+    return;
+  }
+  if (total === changeState.changeAmt) {
+    feedback.className = 'feedback-msg correct';
+    const msgs = ['🎉 ¡Correcto! ¡Eres un cajero genial!','⭐ ¡Perfecto! ¡El cambio es exacto!','🏆 ¡Muy bien! ¡El cliente está feliz!','💚 ¡Estupendo! ¡Has devuelto bien el cambio!'];
+    feedback.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    changeState.answered = true;
+    addScore(15);
+    playSuccess(); launchConfetti();
+  } else if (total > changeState.changeAmt) {
+    feedback.className = 'feedback-msg wrong';
+    feedback.textContent = currentLevel === 3
+      ? '❌ No es correcto. ¡Vuelve a calcularlo!'
+      : `❌ Estás devolviendo demasiado: sobran ${formatMoney(total - changeState.changeAmt)}. ¡Quita algo!`;
+    playError();
+  } else {
+    feedback.className = 'feedback-msg wrong';
+    feedback.textContent = currentLevel === 3
+      ? '❌ No es correcto. ¡Vuelve a calcularlo!'
+      : `❌ Faltan ${formatMoney(changeState.changeAmt - total)} por devolver. ¡Añade más!`;
+    playError();
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+// Default selected level
+selectLevel(1);
+
+// Unlock AudioContext on first touch
+document.addEventListener('touchstart', () => getAudioCtx(), { once: true });
+document.addEventListener('click', () => getAudioCtx(), { once: true });
+</script>
+</body>
+</html>
